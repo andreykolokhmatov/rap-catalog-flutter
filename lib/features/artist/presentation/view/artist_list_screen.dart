@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../common/widgets/catalog_app_bar.dart';
 import '../../../../common/widgets/content_frame.dart';
 import '../../../../common/widgets/error_view.dart';
 import '../../../../common/widgets/message_view.dart';
@@ -43,8 +42,9 @@ class _ArtistListScreenState extends State<ArtistListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Шапка — в каркасе. Scaffold даёт фон: без него деталь поверх списка
+    // была бы прозрачной.
     return Scaffold(
-      appBar: const CatalogAppBar(),
       body: ContentFrame(
         child: Column(
           children: [

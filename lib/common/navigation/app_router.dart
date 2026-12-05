@@ -1,8 +1,11 @@
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/artist/presentation/view/artist_detail_screen.dart';
 import '../../features/artist/presentation/view/artist_list_screen.dart';
+import '../../features/artist/presentation/view/favorites_screen.dart';
 import 'app_routes.dart';
+import 'app_shell.dart';
 import 'not_found_screen.dart';
 
 abstract final class AppRouter {
@@ -11,18 +14,38 @@ abstract final class AppRouter {
     initialLocation: AppRoutes.list,
     errorBuilder: (context, state) => const NotFoundScreen(),
     routes: [
-      GoRoute(
-        path: AppRoutes.list,
-        builder: (context, state) => const ArtistListScreen(),
+      // Список, избранное и деталь — внутри одного каркаса: он решает, стоят
+      // они рядом или друг поверх друга.
+      ShellRoute(
+        builder: (context, state, child) =>
+            AppShell(state: state, child: child),
         routes: [
           GoRoute(
-            path: AppRoutes.artistDetail,
-            builder: (context, state) => ArtistDetailScreen(
-              artistId: state.pathParameters[AppRoutes.artistIdParam]!,
-            ),
+            path: AppRoutes.list,
+            builder: (context, state) => const ArtistListScreen(),
+            routes: [_detail(inFavorites: false)],
+          ),
+          GoRoute(
+            path: AppRoutes.favorites,
+            builder: (context, state) => const FavoritesScreen(),
+            routes: [_detail(inFavorites: true)],
           ),
         ],
       ),
     ],
+  );
+
+  static GoRoute _detail({required bool inFavorites}) => GoRoute(
+    path: AppRoutes.artistDetail,
+    builder: (context, state) {
+      final id = state.pathParameters[AppRoutes.artistIdParam]!;
+      // Ключ по номеру: иначе при переходе на другую запись go_router оставит
+      // прежний экран, и справа будет висеть старая деталь.
+      return ArtistDetailScreen(
+        key: ValueKey(id),
+        artistId: id,
+        inFavorites: inFavorites,
+      );
+    },
   );
 }
