@@ -26,6 +26,7 @@ final class ArtistListLoaded extends ArtistListState {
     required this.total,
     required this.nextOffset,
     this.nextPage = NextPageStatus.idle,
+    this.fromCache = false,
   });
 
   final List<ArtistModel> artists;
@@ -39,6 +40,9 @@ final class ArtistListLoaded extends ArtistListState {
 
   final NextPageStatus nextPage;
 
+  /// Хоть одна страница пришла из сохранённого: сети не было.
+  final bool fromCache;
+
   bool get isFiltered => query.trim().isNotEmpty;
 
   bool get hasMore => nextOffset < total;
@@ -48,16 +52,25 @@ final class ArtistListLoaded extends ArtistListState {
     int? total,
     int? nextOffset,
     NextPageStatus? nextPage,
+    bool? fromCache,
   }) => ArtistListLoaded(
     artists: artists ?? this.artists,
     query: query,
     total: total ?? this.total,
     nextOffset: nextOffset ?? this.nextOffset,
     nextPage: nextPage ?? this.nextPage,
+    fromCache: fromCache ?? this.fromCache,
   );
 
   @override
-  List<Object?> get props => [artists, query, total, nextOffset, nextPage];
+  List<Object?> get props => [
+    artists,
+    query,
+    total,
+    nextOffset,
+    nextPage,
+    fromCache,
+  ];
 }
 
 final class ArtistListNotFound extends ArtistListState {
