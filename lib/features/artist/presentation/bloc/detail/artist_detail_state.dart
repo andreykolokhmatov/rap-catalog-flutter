@@ -15,13 +15,20 @@ final class ArtistDetailLoading extends ArtistDetailState {
 }
 
 final class ArtistDetailLoaded extends ArtistDetailState {
-  const ArtistDetailLoaded({required this.artist, required this.related});
+  const ArtistDetailLoaded({
+    required this.artist,
+    required this.related,
+    this.fromCache = false,
+  });
 
   final ArtistModel artist;
   final List<ArtistModel> related;
 
+  /// Сети не было, показана сохранённая карточка.
+  final bool fromCache;
+
   @override
-  List<Object?> get props => [artist, related];
+  List<Object?> get props => [artist, related, fromCache];
 }
 
 final class ArtistDetailNotFound extends ArtistDetailState {

@@ -129,5 +129,39 @@
   "listNextPageFailed": "Не удалось загрузить следующую страницу",
   "errorBadResponse": "Сервер прислал данные в непонятном виде. Попробуйте ещё раз",
   "routeNotFound": "Такой страницы нет",
-  "actionToList": "К списку исполнителей"
+  "actionToList": "К списку исполнителей",
+  "sectionFavorites": "Избранное",
+  "actionToCatalog": "К каталогу",
+  "favoriteAdd": "В избранное",
+  "favoriteRemove": "В избранном",
+  "favoritesCount": "В избранном: {count}",
+  "@favoritesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoritesEmpty": "Здесь пока пусто. Отметьте исполнителя звездой на его странице",
+  "actionExport": "Экспортировать",
+  "exportSaved": "Избранное сохранено в файл: {path}",
+  "@exportSaved": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "exportDownloaded": "Файл {fileName} скачан в папку загрузок браузера",
+  "@exportDownloaded": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "exportUnsupported": "На этой платформе сохранять файлы нельзя",
+  "exportFailed": "Не удалось сохранить файл с избранным",
+  "offlineBanner": "Нет связи с сервером: показаны сохранённые данные",
+  "selectArtistHint": "Выберите исполнителя в списке слева"
 }

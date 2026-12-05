@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../../common/navigation/app_routes.dart';
 import '../../../../../common/widgets/error_view.dart';
+import '../../../../../common/widgets/offline_banner.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../../bloc/list/artist_list_cubit.dart';
 import '../../bloc/list/artist_list_state.dart';
@@ -43,6 +44,11 @@ class ArtistGrid extends StatelessWidget {
             // Ключ сохраняет позицию прокрутки, пока экран деталей лежит поверх.
             key: const PageStorageKey('artist-grid'),
             slivers: [
+              if (state.fromCache)
+                const SliverPadding(
+                  padding: EdgeInsets.fromLTRB(_padding, _spacing, _padding, 0),
+                  sliver: SliverToBoxAdapter(child: OfflineBanner()),
+                ),
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(
                   _padding,
@@ -77,7 +83,9 @@ class ArtistGrid extends StatelessWidget {
                     return ArtistCard(
                       key: ValueKey(artist.id),
                       artist: artist,
-                      onTap: () => context.push(AppRoutes.artist(artist.id)),
+                      // go, а не push: в широком окне справа меняется деталь,
+                      // а не копится стопка.
+                      onTap: () => context.go(AppRoutes.artist(artist.id)),
                     );
                   },
                 ),

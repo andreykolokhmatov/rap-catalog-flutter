@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../common/network/load_exception.dart';
+import '../../../domain/fetched.dart';
 import '../../../domain/i_artist_repository.dart';
 import 'artist_list_state.dart';
 
@@ -41,7 +42,7 @@ class ArtistListCubit extends Cubit<ArtistListState> {
     }
     emit(current.copyWith(nextPage: NextPageStatus.loading));
     try {
-      final page = await _repository.getArtists(
+      final Fetched(data: page, :fromCache) = await _repository.getArtists(
         query: current.query,
         offset: current.nextOffset,
       );
@@ -57,6 +58,7 @@ class ArtistListCubit extends Cubit<ArtistListState> {
           total: page.artists.isEmpty ? current.nextOffset : page.total,
           nextOffset: current.nextOffset + page.artists.length,
           nextPage: NextPageStatus.idle,
+          fromCache: current.fromCache || fromCache,
         ),
       );
     } on LoadException {
@@ -80,7 +82,9 @@ class ArtistListCubit extends Cubit<ArtistListState> {
     _searchTimer?.cancel();
     emit(ArtistListLoading(query: query));
     try {
-      final page = await _repository.getArtists(query: query);
+      final Fetched(data: page, :fromCache) = await _repository.getArtists(
+        query: query,
+      );
       if (isClosed || query != _query) return;
       emit(
         page.artists.isEmpty
@@ -90,6 +94,7 @@ class ArtistListCubit extends Cubit<ArtistListState> {
                 query: query,
                 total: page.total,
                 nextOffset: page.artists.length,
+                fromCache: fromCache,
               ),
       );
     } on LoadException catch (error) {

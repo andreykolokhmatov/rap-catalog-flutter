@@ -1,11 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../navigation/app_routes.dart';
 import '../settings/settings_cubit.dart';
 
 class CatalogAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const CatalogAppBar({super.key});
+  const CatalogAppBar({super.key, this.onBack, this.inFavorites = false});
+
+  /// Стрелка «назад». Шапка общая для раздела и стоит над вложенным
+  /// Navigator, поэтому сама понять, есть ли куда возвращаться, не может.
+  final VoidCallback? onBack;
+
+  /// Открыт раздел «Избранное»: кнопка ведёт обратно в каталог.
+  final bool inFavorites;
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
@@ -18,8 +27,22 @@ class CatalogAppBar extends StatelessWidget implements PreferredSizeWidget {
     final settings = context.read<SettingsCubit>();
 
     return AppBar(
+      automaticallyImplyLeading: false,
+      leading: onBack == null ? null : BackButton(onPressed: onBack),
       title: Text(l10n.appTitle),
       actions: [
+        if (inFavorites)
+          IconButton(
+            tooltip: l10n.actionToCatalog,
+            onPressed: () => context.go(AppRoutes.list),
+            icon: const Icon(Icons.grid_view),
+          )
+        else
+          IconButton(
+            tooltip: l10n.sectionFavorites,
+            onPressed: () => context.go(AppRoutes.favorites),
+            icon: const Icon(Icons.star_outline),
+          ),
         IconButton(
           tooltip: l10n.actionSwitchLanguage,
           onPressed: settings.toggleLocale,

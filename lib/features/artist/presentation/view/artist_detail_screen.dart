@@ -3,10 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../common/navigation/app_routes.dart';
-import '../../../../common/widgets/catalog_app_bar.dart';
 import '../../../../common/widgets/content_frame.dart';
 import '../../../../common/widgets/error_view.dart';
 import '../../../../common/widgets/message_view.dart';
+import '../../../../common/widgets/offline_banner.dart';
 import '../../../../common/widgets/section.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/artist_model.dart';
@@ -17,14 +17,22 @@ import '../utils/artist_model_x.dart';
 import '../utils/load_exception_x.dart';
 import 'widgets/alias_pill.dart';
 import 'widgets/artist_header.dart';
+import 'widgets/favorite_button.dart';
 import 'widgets/related_artist_tile.dart';
 import 'widgets/release_row.dart';
 import 'widgets/tag_bar.dart';
 
 class ArtistDetailScreen extends StatelessWidget {
-  const ArtistDetailScreen({super.key, required this.artistId});
+  const ArtistDetailScreen({
+    super.key,
+    required this.artistId,
+    this.inFavorites = false,
+  });
 
   final String artistId;
+
+  /// Открыта из избранного: связанные открываются там же.
+  final bool inFavorites;
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +40,6 @@ class ArtistDetailScreen extends StatelessWidget {
       create: (context) =>
           ArtistDetailCubit(context.read<IArtistRepository>())..load(artistId),
       child: Scaffold(
-        appBar: const CatalogAppBar(),
         body: BlocBuilder<ArtistDetailCubit, ArtistDetailState>(
           builder: (context, state) => switch (state) {
             ArtistDetailLoading() => const Center(
@@ -49,8 +56,17 @@ class ArtistDetailScreen extends StatelessWidget {
                 onRetry: () => context.read<ArtistDetailCubit>().load(artistId),
               ),
             ),
-            ArtistDetailLoaded(:final artist, :final related) =>
-              _ArtistDetailBody(artist: artist, related: related),
+            ArtistDetailLoaded(
+              :final artist,
+              :final related,
+              :final fromCache,
+            ) =>
+              _ArtistDetailBody(
+                artist: artist,
+                related: related,
+                fromCache: fromCache,
+                inFavorites: inFavorites,
+              ),
           },
         ),
       ),
@@ -59,10 +75,17 @@ class ArtistDetailScreen extends StatelessWidget {
 }
 
 class _ArtistDetailBody extends StatelessWidget {
-  const _ArtistDetailBody({required this.artist, required this.related});
+  const _ArtistDetailBody({
+    required this.artist,
+    required this.related,
+    required this.fromCache,
+    required this.inFavorites,
+  });
 
   final ArtistModel artist;
   final List<ArtistModel> related;
+  final bool fromCache;
+  final bool inFavorites;
 
   @override
   Widget build(BuildContext context) {
@@ -78,6 +101,13 @@ class _ArtistDetailBody extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (fromCache)
+            const ContentFrame(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(20, 12, 20, 0),
+                child: OfflineBanner(),
+              ),
+            ),
           ArtistHeader(artist: artist),
           ContentFrame(
             child: Padding(
@@ -86,6 +116,7 @@ class _ArtistDetailBody extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 28,
                 children: [
+                  Align(child: FavoriteButton(artist: artist)),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: 6,
@@ -147,8 +178,12 @@ class _ArtistDetailBody extends StatelessWidget {
                             RelatedArtistTile(
                               artist: other,
                               // push, а не go: «назад» должен вернуть на эту деталь.
-                              onTap: () =>
-                                  context.push(AppRoutes.artist(other.id)),
+                              onTap: () => context.push(
+                                AppRoutes.artist(
+                                  other.id,
+                                  inFavorites: inFavorites,
+                                ),
+                              ),
                             ),
                         ],
                       ),
