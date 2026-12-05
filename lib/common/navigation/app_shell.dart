@@ -3,15 +3,14 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/artist/presentation/view/artist_list_screen.dart';
 import '../../features/artist/presentation/view/favorites_screen.dart';
-import '../../l10n/app_localizations.dart';
 import '../layout/app_layout.dart';
 import '../layout/two_pane.dart';
 import '../widgets/catalog_app_bar.dart';
-import '../widgets/message_view.dart';
 import 'app_routes.dart';
 
 /// Каркас разделов. Узкое окно — одна колонка: [child] со своим стеком,
-/// деталь поверх списка. Широкое — список или избранное слева, деталь справа.
+/// деталь поверх списка. Широкое — список или избранное слева, справа [child]:
+/// деталь или подсказка из [SectionHome].
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.state, required this.child});
 
@@ -31,13 +30,8 @@ class AppShell extends StatelessWidget {
             master: inFavorites
                 ? const FavoritesScreen()
                 : const ArtistListScreen(),
-            detail: hasDetail
-                ? child
-                : Center(
-                    child: MessageView(
-                      text: AppLocalizations.of(context).selectArtistHint,
-                    ),
-                  ),
+            // Без детали во вложенном Navigator стоит SectionHome с подсказкой.
+            detail: child,
           )
         : child;
 

@@ -7,6 +7,7 @@ import '../../features/artist/presentation/view/favorites_screen.dart';
 import 'app_routes.dart';
 import 'app_shell.dart';
 import 'not_found_screen.dart';
+import 'section_home.dart';
 
 abstract final class AppRouter {
   // Один экземпляр на всё приложение: при смене темы и языка стек экранов не теряется.
@@ -22,12 +23,14 @@ abstract final class AppRouter {
         routes: [
           GoRoute(
             path: AppRoutes.list,
-            builder: (context, state) => const ArtistListScreen(),
+            builder: (context, state) =>
+                const SectionHome(section: ArtistListScreen()),
             routes: [_detail(inFavorites: false)],
           ),
           GoRoute(
             path: AppRoutes.favorites,
-            builder: (context, state) => const FavoritesScreen(),
+            builder: (context, state) =>
+                const SectionHome(section: FavoritesScreen()),
             routes: [_detail(inFavorites: true)],
           ),
         ],
